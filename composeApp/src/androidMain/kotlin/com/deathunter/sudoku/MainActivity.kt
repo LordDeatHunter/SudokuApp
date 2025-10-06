@@ -16,11 +16,8 @@ class MainActivity : Activity() {
         sudokuGame = SudokuGame()
         sudokuView = findViewById(R.id.sudokuView)
 
-        sudokuView.setSudokuGame(sudokuGame)
-
         findViewById<Button>(R.id.btnNewGame).setOnClickListener {
-            sudokuGame.generateNewGame()
-            sudokuView.invalidate()
+            sudokuView.generateNewGame()
             Toast.makeText(this, "New game started!", Toast.LENGTH_SHORT).show()
         }
 
@@ -29,9 +26,11 @@ class MainActivity : Activity() {
                 sudokuGame.isValidSolution() -> {
                     Toast.makeText(this, "Game won!", Toast.LENGTH_LONG).show()
                 }
+
                 sudokuGame.isBoardFull() -> {
                     Toast.makeText(this, "Invalid solution, try again!", Toast.LENGTH_SHORT).show()
                 }
+
                 else -> {
                     Toast.makeText(this, "Missing numbers, keep going!", Toast.LENGTH_SHORT).show()
                 }
