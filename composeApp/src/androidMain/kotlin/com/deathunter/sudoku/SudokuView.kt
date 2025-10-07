@@ -55,6 +55,20 @@ class SudokuView @JvmOverloads constructor(
         paint.color = Color.WHITE
         paint.style = Paint.Style.FILL
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+
+        paint.color = 0xFFE0E0E0.toInt()
+        for (y in 0..8) {
+            for (x in 0..8) {
+                val cell = Vector2i(x, y)
+                if (board.getCell(cell) != selectedNumber) continue
+
+                canvas.drawRect(
+                    x * cellSize, y * cellSize,
+                    (x + 1) * cellSize, (y + 1) * cellSize,
+                    paint
+                )
+            }
+        }
         paint.style = Paint.Style.STROKE
     }
 
@@ -157,11 +171,9 @@ class SudokuView @JvmOverloads constructor(
     }
 
     fun selectNumber(number: Int) {
-        if (number in 1..9) {
-            selectedNumber = number
-            Toast.makeText(context, "Selected number: $selectedNumber", Toast.LENGTH_SHORT).show()
-        } else {
-            Toast.makeText(context, "Invalid number selection!", Toast.LENGTH_SHORT).show()
-        }
+        if (number !in 1..9) return
+
+        selectedNumber = number
+        invalidate()
     }
 }
