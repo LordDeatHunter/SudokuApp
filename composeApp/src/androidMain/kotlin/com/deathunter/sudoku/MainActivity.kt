@@ -87,7 +87,6 @@ class MainActivity : Activity() {
         }
         button.textSize = 18f
         button.setPadding(16, 16, 16, 16)
-        button.setTextColor(Color.parseColor("#19183B"))
         return button
     }
 
@@ -96,8 +95,10 @@ class MainActivity : Activity() {
             println("$number - $selectedNum")
             if (number == selectedNum) {
                 button.setBackgroundColor(Color.parseColor("#A1C2BD"))
+                button.setTextColor(Color.WHITE)
             } else {
                 button.setBackgroundColor(Color.parseColor("#E7F2EF"))
+                button.setTextColor(Color.parseColor("#19183B"))
             }
         }
     }

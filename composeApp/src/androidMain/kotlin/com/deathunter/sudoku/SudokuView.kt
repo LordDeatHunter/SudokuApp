@@ -60,11 +60,11 @@ class SudokuView @JvmOverloads constructor(
     }
 
     private fun drawBackground(canvas: Canvas) {
-        paint.color = Color.WHITE
+        paint.color = Color.parseColor("#E7F2EF")
         paint.style = Paint.Style.FILL
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
 
-        paint.color = 0xFFE0E0E0.toInt()
+        paint.color = Color.parseColor("#A1C2BD")
         for (y in 0..8) {
             for (x in 0..8) {
                 val cell = Vector2i(x, y)
@@ -81,7 +81,7 @@ class SudokuView @JvmOverloads constructor(
     }
 
     private fun drawBoard(canvas: Canvas) {
-        paint.color = Color.BLACK
+        paint.color = Color.parseColor("#19183B")
 
         for (i in 0..9) {
             val lineThickness = if (i % 3 == 0) 4f else 1f
@@ -118,7 +118,13 @@ class SudokuView @JvmOverloads constructor(
                 val value = board.getCell(cell)
                 if (value == 0) continue
 
-                paint.color = if (board.getInitialCell(cell) != 0) Color.BLACK else Color.BLUE
+                paint.color = if (board.getCell(cell) == selectedNumber) {
+                    Color.WHITE
+                } else if (board.getInitialCell(cell) != 0) {
+                    Color.BLACK
+                } else {
+                    Color.BLUE
+                }
 
                 canvas.drawText(
                     value.toString(),
