@@ -28,7 +28,7 @@ class SudokuView @JvmOverloads constructor(
     private lateinit var soundPool: SoundPool
     private var slotClickSFX: Int = 0
     private var newGameSFX: Int = 0
-
+    var onNumberSelected: ((Int) -> Unit)? = null
 
     init {
         paint.isAntiAlias = true
@@ -189,8 +189,11 @@ class SudokuView @JvmOverloads constructor(
         if (number !in 1..9) return
 
         selectedNumber = number
+        onNumberSelected?.invoke(number)
         invalidate()
     }
+
+    fun getSelectedNumber(): Int = selectedNumber
 
     private fun initSoundPool() {
         val audioAttributes = AudioAttributes.Builder()

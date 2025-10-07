@@ -1,6 +1,7 @@
 package com.deathunter.sudoku
 
 import android.app.Activity
+import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
 import android.widget.LinearLayout
@@ -8,12 +9,15 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var sudokuView: SudokuView
+    private val numberButtons = mutableMapOf<Int, Button>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         sudokuView = findViewById(R.id.sudokuView)
+
+        sudokuView.onNumberSelected = ::updateButtonSelection
 
         findViewById<Button>(R.id.btnNewGame).setOnClickListener {
             sudokuView.generateNewGame()
@@ -47,6 +51,7 @@ class MainActivity : Activity() {
         }
         for (i in 1..4) {
             val button = createNumberButton(i)
+            numberButtons[i] = button
             horizontalButtonLayoutTop.addView(button)
         }
         numberButtonsContainer.addView(horizontalButtonLayoutTop)
@@ -60,9 +65,12 @@ class MainActivity : Activity() {
         }
         for (i in 5..9) {
             val button = createNumberButton(i)
+            numberButtons[i] = button
             horizontalButtonLayoutBottom.addView(button)
         }
         numberButtonsContainer.addView(horizontalButtonLayoutBottom)
+
+        updateButtonSelection(sudokuView.getSelectedNumber())
     }
 
     private fun createNumberButton(number: Int): Button {
@@ -77,9 +85,20 @@ class MainActivity : Activity() {
                 1f
             ).apply { setMargins(8, 8, 8, 8) }
         }
-
         button.textSize = 18f
         button.setPadding(16, 16, 16, 16)
+        button.setTextColor(Color.parseColor("#19183B"))
         return button
+    }
+
+    private fun updateButtonSelection(selectedNum: Int) {
+        numberButtons.forEach { (number, button) ->
+            println("$number - $selectedNum")
+            if (number == selectedNum) {
+                button.setBackgroundColor(Color.parseColor("#A1C2BD"))
+            } else {
+                button.setBackgroundColor(Color.parseColor("#E7F2EF"))
+            }
+        }
     }
 }
