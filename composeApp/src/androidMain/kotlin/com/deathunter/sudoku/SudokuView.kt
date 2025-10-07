@@ -10,7 +10,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.EditText
 import android.widget.Toast
-import androidx.core.graphics.toColorInt
 import com.deathunter.sudoku.data.Vector2i
 import com.deathunter.sudoku.sudokus.Sudoku9x9
 
@@ -23,7 +22,7 @@ class SudokuView @JvmOverloads constructor(
     private var board = Sudoku9x9()
     private val paint = Paint()
     private var cellSize = 0f
-    private var selectedCell = Vector2i.from(-1)
+    private var selectedNumber = 1
 
     init {
         paint.isAntiAlias = true
@@ -49,7 +48,6 @@ class SudokuView @JvmOverloads constructor(
 
         drawBackground(canvas)
         drawBoard(canvas)
-        drawSelection(canvas)
         drawNumbers(canvas)
     }
 
@@ -111,31 +109,6 @@ class SudokuView @JvmOverloads constructor(
         paint.style = Paint.Style.STROKE
     }
 
-    private fun drawSelection(canvas: Canvas) {
-        if (selectedCell.x !in 0..8 || selectedCell.y !in 0..8) return
-
-        paint.color = "#E3F2FD".toColorInt()
-        paint.style = Paint.Style.FILL
-        canvas.drawRect(
-            selectedCell.x * cellSize,
-            selectedCell.y * cellSize,
-            (selectedCell.x + 1) * cellSize,
-            (selectedCell.y + 1) * cellSize,
-            paint
-        )
-
-        paint.color = "#2196F3".toColorInt()
-        paint.strokeWidth = 3f
-        paint.style = Paint.Style.STROKE
-        canvas.drawRect(
-            selectedCell.x * cellSize,
-            selectedCell.y * cellSize,
-            (selectedCell.x + 1) * cellSize,
-            (selectedCell.y + 1) * cellSize,
-            paint
-        )
-    }
-
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.action != MotionEvent.ACTION_DOWN) return true
 
@@ -148,50 +121,19 @@ class SudokuView @JvmOverloads constructor(
             return true
         }
 
-        selectedCell = cell
-        invalidate()
-
-        showNumberInputDialog(cell)
-
-        return true
-    }
-
-    private fun showNumberInputDialog(cell: Vector2i) {
-        val editText = EditText(context)
-        editText.inputType = android.text.InputType.TYPE_CLASS_NUMBER
-        editText.hint = "1-9 or leave empty to clear"
-
-        val currentValue = board.getCell(cell)
-        if (currentValue != 0) {
-            editText.setText(currentValue.toString())
+        if (!board.checkValidity(cell, selectedNumber)) {
+            Toast.makeText(
+                context,
+                "Invalid move! Number already exists in row, column, or box.",
+                Toast.LENGTH_LONG
+            ).show()
+            return true
         }
 
-        AlertDialog.Builder(context)
-            .setTitle("Enter Number")
-            .setView(editText)
-            .setPositiveButton("OK") { _, _ ->
-                val input = editText.text.toString().trim()
-                val number = if (input.isEmpty()) 0 else input.toIntOrNull()
+        board.setCell(cell, selectedNumber)
+        invalidate()
 
-                if (number == null || number !in 0..9) {
-                    Toast.makeText(context, "Please enter a number between 1-9", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-
-                if (number != 0 && !board.checkValidity(cell, number)) {
-                    Toast.makeText(
-                        context,
-                        "Invalid move! Number already exists in row, column, or box.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return@setPositiveButton
-                }
-
-                board.setCell(cell, number)
-                invalidate()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        return true
     }
 
     fun isValidSolution(): Boolean {
@@ -212,5 +154,14 @@ class SudokuView @JvmOverloads constructor(
             }
         }
         return true
+    }
+
+    fun selectNumber(number: Int) {
+        if (number in 1..9) {
+            selectedNumber = number
+            Toast.makeText(context, "Selected number: $selectedNumber", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(context, "Invalid number selection!", Toast.LENGTH_SHORT).show()
+        }
     }
 }
