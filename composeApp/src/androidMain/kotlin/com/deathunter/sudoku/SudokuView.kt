@@ -1,14 +1,14 @@
 package com.deathunter.sudoku
 
-import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.media.AudioAttributes
+import android.media.SoundPool
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import android.widget.EditText
 import android.widget.Toast
 import com.deathunter.sudoku.data.Vector2i
 import com.deathunter.sudoku.sudokus.Sudoku9x9
@@ -24,13 +24,21 @@ class SudokuView @JvmOverloads constructor(
     private var cellSize = 0f
     private var selectedNumber = 1
 
+    // TODO: these need to go
+    private lateinit var soundPool: SoundPool
+    private var slotClickSFX: Int = 0
+    private var newGameSFX: Int = 0
+
+
     init {
         paint.isAntiAlias = true
         this.board = Sudoku9x9()
+        initSoundPool()
     }
 
     fun generateNewGame() {
         board.generate()
+        playCustomSoundEffect(newGameSFX)
         invalidate()
     }
 
@@ -145,6 +153,7 @@ class SudokuView @JvmOverloads constructor(
         }
 
         board.setCell(cell, selectedNumber)
+        playCustomSoundEffect(slotClickSFX)
         invalidate()
 
         return true
@@ -175,5 +184,24 @@ class SudokuView @JvmOverloads constructor(
 
         selectedNumber = number
         invalidate()
+    }
+
+    private fun initSoundPool() {
+        val audioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_GAME)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+
+        soundPool = SoundPool.Builder()
+            .setMaxStreams(1)
+            .setAudioAttributes(audioAttributes)
+            .build()
+
+        slotClickSFX = soundPool.load(context, R.raw.fill_slot_1, 1)
+        newGameSFX = soundPool.load(context, R.raw.new_game, 1)
+    }
+
+    fun playCustomSoundEffect(soundId: Int) {
+        soundPool.play(soundId, 1f, 1f, 1, 0, 1f)
     }
 }

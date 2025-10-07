@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.Toast
-import androidx.core.view.marginEnd
 
 class MainActivity : Activity() {
     private lateinit var sudokuView: SudokuView
