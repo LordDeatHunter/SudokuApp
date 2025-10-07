@@ -143,6 +143,12 @@ class SudokuView @JvmOverloads constructor(
             return true
         }
 
+        if (board.getCell(cell) == selectedNumber) {
+            board.setCell(cell, 0)
+            invalidate()
+            return true
+        }
+
         if (!board.checkValidity(cell, selectedNumber)) {
             Toast.makeText(
                 context,
