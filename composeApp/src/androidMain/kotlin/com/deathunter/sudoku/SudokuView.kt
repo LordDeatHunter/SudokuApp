@@ -28,6 +28,7 @@ class SudokuView @JvmOverloads constructor(
     private lateinit var soundPool: SoundPool
     private var slotClickSFX: Int = 0
     private var newGameSFX: Int = 0
+    private var gameWonSFX: Int = 0
     var onNumberSelected: ((Int) -> Unit)? = null
 
     init {
@@ -166,6 +167,11 @@ class SudokuView @JvmOverloads constructor(
 
         board.setCell(cell, selectedNumber)
         playCustomSoundEffect(slotClickSFX)
+
+        if (isValidSolution()) {
+            Toast.makeText(context, "Game won!", Toast.LENGTH_LONG).show()
+            playCustomSoundEffect(gameWonSFX)
+        }
         invalidate()
 
         return true
@@ -214,6 +220,7 @@ class SudokuView @JvmOverloads constructor(
 
         slotClickSFX = soundPool.load(context, R.raw.fill_slot_1, 1)
         newGameSFX = soundPool.load(context, R.raw.new_game, 1)
+        gameWonSFX = soundPool.load(context, R.raw.game_won, 1)
     }
 
     fun playCustomSoundEffect(soundId: Int) {

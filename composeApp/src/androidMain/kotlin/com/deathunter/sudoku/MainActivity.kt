@@ -24,22 +24,6 @@ class MainActivity : Activity() {
             Toast.makeText(this, "New game started!", Toast.LENGTH_SHORT).show()
         }
 
-        findViewById<Button>(R.id.btnValidate).setOnClickListener {
-            when {
-                sudokuView.isValidSolution() -> {
-                    Toast.makeText(this, "Game won!", Toast.LENGTH_LONG).show()
-                }
-
-                sudokuView.isBoardFull() -> {
-                    Toast.makeText(this, "Invalid solution, try again!", Toast.LENGTH_SHORT).show()
-                }
-
-                else -> {
-                    Toast.makeText(this, "Missing numbers, keep going!", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-
         val numberButtonsContainer = findViewById<LinearLayout>(R.id.numberButtonContainer)
 
         val horizontalButtonLayoutTop = LinearLayout(this).apply {
