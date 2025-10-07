@@ -7,13 +7,11 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var sudokuView: SudokuView
-    private lateinit var sudokuGame: SudokuGame
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        sudokuGame = SudokuGame()
         sudokuView = findViewById(R.id.sudokuView)
 
         findViewById<Button>(R.id.btnNewGame).setOnClickListener {
@@ -23,11 +21,11 @@ class MainActivity : Activity() {
 
         findViewById<Button>(R.id.btnValidate).setOnClickListener {
             when {
-                sudokuGame.isValidSolution() -> {
+                sudokuView.isValidSolution() -> {
                     Toast.makeText(this, "Game won!", Toast.LENGTH_LONG).show()
                 }
 
-                sudokuGame.isBoardFull() -> {
+                sudokuView.isBoardFull() -> {
                     Toast.makeText(this, "Invalid solution, try again!", Toast.LENGTH_SHORT).show()
                 }
 

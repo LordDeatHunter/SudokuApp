@@ -12,6 +12,7 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.core.graphics.toColorInt
 import com.deathunter.sudoku.data.Vector2i
+import com.deathunter.sudoku.sudokus.Sudoku9x9
 
 class SudokuView @JvmOverloads constructor(
     context: Context,
@@ -19,18 +20,18 @@ class SudokuView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    private var sudokuGame: SudokuGame
+    private var board = Sudoku9x9()
     private val paint = Paint()
     private var cellSize = 0f
     private var selectedCell = Vector2i.from(-1)
 
     init {
         paint.isAntiAlias = true
-        this.sudokuGame = SudokuGame()
+        this.board = Sudoku9x9()
     }
 
     fun generateNewGame() {
-        sudokuGame.generateNewGame()
+        board.generate()
         invalidate()
     }
 
@@ -94,10 +95,10 @@ class SudokuView @JvmOverloads constructor(
         for (y in 0..8) {
             for (x in 0..8) {
                 val cell = Vector2i(x, y)
-                val value = sudokuGame.getCell(cell)
+                val value = board.getCell(cell)
                 if (value == 0) continue
 
-                paint.color = if (sudokuGame.isInitialCell(cell)) Color.BLACK else Color.BLUE
+                paint.color = if (board.getInitialCell(cell) != 0) Color.BLACK else Color.BLUE
 
                 canvas.drawText(
                     value.toString(),
@@ -142,7 +143,7 @@ class SudokuView @JvmOverloads constructor(
 
         if (cell.x !in 0..8 || cell.y !in 0..8) return true
 
-        if (sudokuGame.isInitialCell(cell)) {
+        if (board.getInitialCell(cell) != 0) {
             Toast.makeText(context, "Cannot change initial cell!", Toast.LENGTH_SHORT).show()
             return true
         }
@@ -160,7 +161,7 @@ class SudokuView @JvmOverloads constructor(
         editText.inputType = android.text.InputType.TYPE_CLASS_NUMBER
         editText.hint = "1-9 or leave empty to clear"
 
-        val currentValue = sudokuGame.getCell(cell)
+        val currentValue = board.getCell(cell)
         if (currentValue != 0) {
             editText.setText(currentValue.toString())
         }
@@ -177,7 +178,7 @@ class SudokuView @JvmOverloads constructor(
                     return@setPositiveButton
                 }
 
-                if (number != 0 && !sudokuGame.isValidMove(cell, number)) {
+                if (number != 0 && !board.checkValidity(cell, number)) {
                     Toast.makeText(
                         context,
                         "Invalid move! Number already exists in row, column, or box.",
@@ -186,10 +187,30 @@ class SudokuView @JvmOverloads constructor(
                     return@setPositiveButton
                 }
 
-                sudokuGame.setCell(cell, number)
+                board.setCell(cell, number)
                 invalidate()
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    fun isValidSolution(): Boolean {
+        for (y in 0..8) {
+            for (x in 0..8) {
+                val cell = Vector2i(x, y)
+                if (!board.checkCorrectness(cell, board.getCell(cell))) return false
+            }
+        }
+
+        return true
+    }
+
+    fun isBoardFull(): Boolean {
+        for (i in 0..8) {
+            for (j in 0..8) {
+                if (board.getCell(Vector2i(j, i)) == 0) return false
+            }
+        }
+        return true
     }
 }
