@@ -33,21 +33,28 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:gravity="center"
-            android:layout_marginTop="16dp"></LinearLayout>
+            android:layout_marginTop="4dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:gravity="center"
-            android:layout_marginTop="16dp">
+            android:layout_marginTop="4dp">
 
-            <Button
-                android:id="@+id/btnNewGame"
+            <GridLayout
+                android:id="@+id/newGameContainer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="New Game"
-                android:layout_marginEnd="16dp" />
+                android:columnCount="3"
+                android:rowCount="2"
+                android:layout_marginBottom="4dp" />
+
+            <Button
+                android:id="@+id/btnValidate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Check Solution" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

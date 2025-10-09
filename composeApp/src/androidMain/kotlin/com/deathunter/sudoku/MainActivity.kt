@@ -4,8 +4,9 @@ import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
 import android.widget.Button
+import android.widget.GridLayout
 import android.widget.LinearLayout
-import android.widget.Toast
+import com.deathunter.sudoku.sudokus.Sudoku9x9
 
 class MainActivity : Activity() {
     private lateinit var sudokuView: SudokuView
@@ -19,9 +20,20 @@ class MainActivity : Activity() {
 
         sudokuView.onNumberSelected = ::updateButtonSelection
 
-        findViewById<Button>(R.id.btnNewGame).setOnClickListener {
-            sudokuView.generateNewGame()
-            Toast.makeText(this, "New game started!", Toast.LENGTH_SHORT).show()
+        val newGameContainer = findViewById<GridLayout>(R.id.newGameContainer)
+
+        for (difficulty in Sudoku9x9.Difficulty.entries) {
+            val button = Button(this).apply {
+                text = difficulty.name
+                setOnClickListener {
+                    sudokuView.generateNewGame(difficulty)
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { setMargins(2, 2, 2, 2) }
+            }
+            newGameContainer.addView(button)
         }
 
         val numberButtonsContainer = findViewById<LinearLayout>(R.id.numberButtonContainer)
@@ -69,14 +81,19 @@ class MainActivity : Activity() {
                 1f
             ).apply { setMargins(8, 8, 8, 8) }
         }
+
         button.textSize = 18f
         button.setPadding(16, 16, 16, 16)
         return button
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        sudokuView.cancelGeneration()
+    }
+
     private fun updateButtonSelection(selectedNum: Int) {
         numberButtons.forEach { (number, button) ->
-            println("$number - $selectedNum")
             if (number == selectedNum) {
                 button.setBackgroundColor(Color.parseColor("#A1C2BD"))
                 button.setTextColor(Color.WHITE)

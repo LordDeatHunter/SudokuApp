@@ -1,12 +1,20 @@
 package com.deathunter.sudoku.sudokus
 
 import com.deathunter.sudoku.data.Vector2i
+import kotlinx.coroutines.*
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
 
 class Sudoku9x9 {
     private var board = Array(9) { IntArray(9) }
     private var initialBoard = Array(9) { IntArray(9) }
     private var solvedBoard = Array(9) { IntArray(9) }
+    private var generationJob: Job? = null
+    var onGenerationComplete: (() -> Unit)? = null
+
+    init {
+        generateAsync(Difficulty.MEDIUM)
+    }
 
     fun setCell(cell: Vector2i, value: Int) {
         board[cell.y][cell.x] = value
@@ -38,7 +46,7 @@ class Sudoku9x9 {
         for (y in 0 until 3) {
             for (x in 0 until 3) {
                 val currentCell = Vector2i(startX + x, startY + y)
-                if (currentCell != cell && board[currentCell.y][currentCell.x] == value) {
+                if (currentCell != cell && getCell(currentCell) == value) {
                     return false
                 }
             }
@@ -51,7 +59,7 @@ class Sudoku9x9 {
 
         for (x in 0 until 9) {
             val currentCell = Vector2i(x, cell.y)
-            if (currentCell != cell && board[cell.y][x] == value) {
+            if (currentCell != cell && getCell(currentCell) == value) {
                 return false
             }
         }
@@ -63,7 +71,7 @@ class Sudoku9x9 {
 
         for (y in 0 until 9) {
             val currentCell = Vector2i(cell.x, y)
-            if (currentCell != cell && board[y][cell.x] == value) {
+            if (currentCell != cell && getCell(currentCell) == value) {
                 return false
             }
         }
@@ -86,22 +94,26 @@ class Sudoku9x9 {
         }
         if (solutions.size != 1) return false
 
-        board[cell.y][cell.x] = 0
+        setCell(cell, 0)
         return true
     }
 
-    fun solve(cell: Vector2i = Vector2i(0, 0)): Boolean {
+    suspend fun solve(): Boolean {
         for (y in 0 until 9) {
             for (x in 0 until 9) {
-                if (board[y][x] != 0) continue
+                currentCoroutineContext().ensureActive()
+
+                val cell = Vector2i(x, y)
+                if (getCell(cell) != 0) continue
 
                 for (num in 1..9) {
-                    val cell = Vector2i(x, y)
+                    currentCoroutineContext().ensureActive()
+
                     if (!checkValidity(cell, num)) continue
 
-                    board[y][x] = num
+                    setCell(cell, num)
                     if (solve()) return true
-                    board[y][x] = 0
+                    setCell(cell, 0)
                 }
                 return false
             }
@@ -113,17 +125,22 @@ class Sudoku9x9 {
         return board.map { it.clone() }.toTypedArray()
     }
 
-    fun generate() {
+    private suspend fun generate(difficulty: Difficulty) = withContext(Dispatchers.Default) {
         board = Array(9) { IntArray(9) }
         initialBoard = Array(9) { IntArray(9) }
         solvedBoard = Array(9) { IntArray(9) }
 
+        coroutineContext.ensureActive()
+
         val initialFilled = 11
 
-        (0 until initialFilled).forEach { _ ->
+        repeat(initialFilled) {
+            ensureActive()
+
             var cell: Vector2i
             var value: Int
             do {
+                ensureActive()
                 cell = getRandomCell()
                 value = Random.nextInt(1, 10)
             } while (getCell(cell) != 0 || !checkValidity(cell, value))
@@ -131,21 +148,51 @@ class Sudoku9x9 {
             setCell(cell, value)
         }
 
+        coroutineContext.ensureActive()
+
         solve()
         solvedBoard = cloneBoard()
 
-        val holesToDig = 81 - 30
-        (0 until holesToDig).forEach { _ ->
-            var cell: Vector2i
-            do {
-                cell = getRandomCell()
-            } while (!tryDigHole(cell))
+        coroutineContext.ensureActive()
+
+        val allIndexes = (0 until 81).toMutableList().shuffled()
+        val holesToDig = Random.nextInt(difficulty.minHoles, difficulty.maxHoles + 1)
+
+        var dugHoles = 0
+
+        for (i in 0 until 81) {
+            coroutineContext.ensureActive()
+
+            if (dugHoles >= holesToDig) break
+
+            val index = allIndexes[i]
+            val cell = Vector2i(index % 9, index / 9)
+            if (getCell(cell) == 0) continue
+            if (tryDigHole(cell)) dugHoles++
         }
 
         initialBoard = cloneBoard()
     }
 
-    init {
-        generate()
+    fun cancelGeneration() {
+        generationJob?.cancel()
+    }
+
+    fun generateAsync(difficulty: Difficulty) {
+        cancelGeneration()
+        generationJob = CoroutineScope(Dispatchers.Default).launch {
+            try {
+                generate(difficulty)
+                withContext(Dispatchers.Main) { onGenerationComplete?.invoke() }
+            } catch (_: CancellationException) { }
+        }
+    }
+
+    enum class Difficulty(val minHoles: Int, val maxHoles: Int) {
+        EXTREMELY_EASY(10, 30),
+        EASY(32, 45),
+        MEDIUM(46, 49),
+        DIFFICULT(50, 53),
+        EVIL(54, 59),
     }
 }

@@ -29,12 +29,16 @@ class SudokuView @JvmOverloads constructor(
         paint.isAntiAlias = true
         this.board = Sudoku9x9()
         soundEffects.initSoundPool(context)
+        this.board.onGenerationComplete = {
+            soundEffects.play(SoundEffects.NEW_GAME_SFX)
+            invalidate()
+        }
     }
 
-    fun generateNewGame() {
-        board.generate()
-        soundEffects.play(SoundEffects.NEW_GAME_SFX)
-        invalidate()
+    fun generateNewGame(difficulty: Sudoku9x9.Difficulty) = board.generateAsync(difficulty)
+
+    fun cancelGeneration() {
+        board.cancelGeneration()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
