@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.Toast
 import com.deathunter.sudoku.data.Vector2i
 import com.deathunter.sudoku.sudokus.Sudoku9x9
+import androidx.core.graphics.toColorInt
 
 class SudokuView @JvmOverloads constructor(
     context: Context,
@@ -59,11 +60,11 @@ class SudokuView @JvmOverloads constructor(
     }
 
     private fun drawBackground(canvas: Canvas) {
-        paint.color = Color.parseColor("#E7F2EF")
+        paint.color = "#E7F2EF".toColorInt()
         paint.style = Paint.Style.FILL
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
 
-        paint.color = Color.parseColor("#A1C2BD")
+        paint.color = "#A1C2BD".toColorInt()
         for (y in 0..8) {
             for (x in 0..8) {
                 val cell = Vector2i(x, y)
@@ -80,7 +81,7 @@ class SudokuView @JvmOverloads constructor(
     }
 
     private fun drawBoard(canvas: Canvas) {
-        paint.color = Color.parseColor("#19183B")
+        paint.color = "#19183B".toColorInt()
 
         for (i in 0..9) {
             val lineThickness = if (i % 3 == 0) 4f else 1f

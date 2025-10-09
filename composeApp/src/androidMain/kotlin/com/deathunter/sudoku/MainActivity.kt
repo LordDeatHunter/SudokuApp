@@ -7,6 +7,7 @@ import android.widget.Button
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import com.deathunter.sudoku.sudokus.Sudoku9x9
+import androidx.core.graphics.toColorInt
 
 class MainActivity : Activity() {
     private lateinit var sudokuView: SudokuView
@@ -95,11 +96,11 @@ class MainActivity : Activity() {
     private fun updateButtonSelection(selectedNum: Int) {
         numberButtons.forEach { (number, button) ->
             if (number == selectedNum) {
-                button.setBackgroundColor(Color.parseColor("#A1C2BD"))
+                button.setBackgroundColor("#A1C2BD".toColorInt())
                 button.setTextColor(Color.WHITE)
             } else {
-                button.setBackgroundColor(Color.parseColor("#E7F2EF"))
-                button.setTextColor(Color.parseColor("#19183B"))
+                button.setBackgroundColor("#E7F2EF".toColorInt())
+                button.setTextColor("#19183B".toColorInt())
             }
         }
     }
