@@ -4,8 +4,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.media.AudioAttributes
-import android.media.SoundPool
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
@@ -23,23 +21,19 @@ class SudokuView @JvmOverloads constructor(
     private val paint = Paint()
     private var cellSize = 0f
     private var selectedNumber = 1
+    private var soundEffects = SoundEffects()
 
-    // TODO: these need to go
-    private lateinit var soundPool: SoundPool
-    private var slotClickSFX: Int = 0
-    private var newGameSFX: Int = 0
-    private var gameWonSFX: Int = 0
     var onNumberSelected: ((Int) -> Unit)? = null
 
     init {
         paint.isAntiAlias = true
         this.board = Sudoku9x9()
-        initSoundPool()
+        soundEffects.initSoundPool(context)
     }
 
     fun generateNewGame() {
         board.generate()
-        playCustomSoundEffect(newGameSFX)
+        soundEffects.play(SoundEffects.NEW_GAME_SFX)
         invalidate()
     }
 
@@ -166,11 +160,11 @@ class SudokuView @JvmOverloads constructor(
         }
 
         board.setCell(cell, selectedNumber)
-        playCustomSoundEffect(slotClickSFX)
+        soundEffects.play(SoundEffects.SLOT_CLICK_SFX)
 
         if (isValidSolution()) {
             Toast.makeText(context, "Game won!", Toast.LENGTH_LONG).show()
-            playCustomSoundEffect(gameWonSFX)
+            soundEffects.play(SoundEffects.GAME_WON_SFX)
         }
         invalidate()
 
@@ -206,24 +200,4 @@ class SudokuView @JvmOverloads constructor(
     }
 
     fun getSelectedNumber(): Int = selectedNumber
-
-    private fun initSoundPool() {
-        val audioAttributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_GAME)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
-
-        soundPool = SoundPool.Builder()
-            .setMaxStreams(1)
-            .setAudioAttributes(audioAttributes)
-            .build()
-
-        slotClickSFX = soundPool.load(context, R.raw.fill_slot_1, 1)
-        newGameSFX = soundPool.load(context, R.raw.new_game, 1)
-        gameWonSFX = soundPool.load(context, R.raw.game_won, 1)
-    }
-
-    fun playCustomSoundEffect(soundId: Int) {
-        soundPool.play(soundId, 1f, 1f, 1, 0, 1f)
-    }
 }
